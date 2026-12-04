@@ -102,7 +102,7 @@ const dashboard = (() => {
         </div>
         <div class="request-details">
           <strong>${r.service_name || 'Servicio'}</strong>
-          <span class="request-date"><i class="fas fa-calendar"></i> ${new Date(r.created_at).toLocaleDateString('es-CO')}</span>
+          <span class="request-date"><i class="fas fa-calendar"></i> ${new Date(r.scheduled_date || r.created_at).toLocaleDateString('es-CO')}</span>
           ${r.technician_name ? `<span class="request-tech"><i class="fas fa-user-hard-hat"></i> ${r.technician_name}</span>` : ''}
         </div>
         <div class="request-actions">
@@ -248,7 +248,7 @@ const dashboard = (() => {
         </div>
         <div class="request-details">
           <strong>${r.service_name || 'Servicio'}</strong>
-          <span class="request-date"><i class="fas fa-calendar"></i> ${new Date(r.created_at).toLocaleDateString('es-CO')}</span>
+          <span class="request-date"><i class="fas fa-calendar"></i> ${new Date(r.scheduled_date || r.created_at).toLocaleDateString('es-CO')}</span>
           ${r.client_name ? `<span class="request-client"><i class="fas fa-user"></i> ${r.client_name}</span>` : ''}
         </div>
         <div class="request-actions">
