@@ -1605,3 +1605,148 @@ textarea.form-control { resize: vertical; min-height: 80px; }
   .admin-sidebar-nav { flex-direction: row; overflow-x: auto; gap: 0.4rem; }
   .admin-sidebar-link { white-space: nowrap; }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   Notificaciones (campanita + dropdown)
+   ═══════════════════════════════════════════════════════════ */
+.notif-bell-wrapper { position: relative; }
+.notif-bell-btn {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  border-radius: var(--r-full);
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.notif-bell-btn:hover { background: rgba(255,255,255,0.08); border-color: var(--border-hover); }
+.notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  min-width: 17px;
+  height: 17px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  box-shadow: 0 0 0 2px var(--dark-bg);
+}
+.notif-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 340px;
+  max-width: 90vw;
+  background: var(--card-bg-solid);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+  z-index: 200;
+  overflow: hidden;
+}
+.notif-dropdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.notif-mark-all {
+  background: none;
+  border: none;
+  color: var(--primary-light);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.notif-mark-all:hover { text-decoration: underline; }
+.notif-dropdown-list { max-height: 360px; overflow-y: auto; }
+.notif-item {
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.notif-item:last-child { border-bottom: none; }
+.notif-item:hover { background: var(--surface); }
+.notif-item i { color: var(--primary-light); margin-top: 0.2rem; }
+.notif-item-body strong { display: block; font-size: 0.85rem; }
+.notif-item-body p { font-size: 0.8rem; color: var(--text-muted); margin: 0.15rem 0; }
+.notif-time { font-size: 0.7rem; color: var(--text-dimmed); }
+.notif-unread { background: rgba(59, 130, 246, 0.08); }
+.notif-unread .notif-item-body strong::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  margin-right: 0.4rem;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Hilo de mensajes por solicitud (trazabilidad cliente/técnico/admin)
+   ═══════════════════════════════════════════════════════════ */
+.msg-thread-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+}
+.msg-thread-modal { width: 100%; max-width: 480px; }
+.msg-thread-list {
+  max-height: 340px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  padding-right: 0.3rem;
+}
+.msg-bubble {
+  max-width: 85%;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+.msg-bubble-mine { align-self: flex-end; background: rgba(59, 130, 246, 0.16); border-color: rgba(59, 130, 246, 0.3); }
+.msg-bubble-role {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 0.2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.msg-bubble-time { display: block; font-size: 0.65rem; color: var(--text-dimmed); margin-top: 0.25rem; }
+.msg-thread-form { display: flex; gap: 0.5rem; }
+.msg-thread-form textarea {
+  flex: 1;
+  resize: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text-main);
+  padding: 0.6rem 0.8rem;
+  font-family: inherit;
+  font-size: 0.88rem;
+  min-height: 44px;
+}
+
+@media (max-width: 480px) {
+  .notif-dropdown { width: 92vw; right: -40px; }
+}

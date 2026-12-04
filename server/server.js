@@ -64,6 +64,8 @@ app.use('/api/requests', require('./routes/requests.routes'));
 app.use('/api/payments', require('./routes/payments.routes'));
 app.use('/api/reviews', require('./routes/reviews.routes'));
 app.use('/api/admin', require('./routes/admin.routes'));
+app.use('/api/notifications', require('./routes/notifications.routes'));
+app.use('/api/requests', require('./routes/messages.routes'));
 
 // Global error handler
 app.use((err, req, res, next) => {

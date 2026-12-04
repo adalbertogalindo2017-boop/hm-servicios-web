@@ -296,6 +296,44 @@ async function createTables() {
     );
 
     -- =============================================
+    -- Tabla: notifications
+    -- Notificaciones por usuario (cambios de estado de una
+    -- solicitud, mensajes nuevos, pagos, etc.). El frontend hace
+    -- polling periódico sobre esta tabla para simular "tiempo real"
+    -- sin necesitar WebSockets (que no son viables en funciones
+    -- serverless de Vercel, que no mantienen conexiones abiertas).
+    -- =============================================
+    CREATE TABLE IF NOT EXISTS notifications (
+      id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id             INTEGER NOT NULL,
+      type                TEXT    NOT NULL,
+      title               TEXT    NOT NULL,
+      message             TEXT    NOT NULL,
+      related_request_id  INTEGER,
+      is_read             INTEGER NOT NULL DEFAULT 0,
+      created_at          TEXT    NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (related_request_id) REFERENCES service_requests(id)
+    );
+
+    -- =============================================
+    -- Tabla: messages
+    -- Hilo de mensajes por solicitud de servicio, visible para el
+    -- cliente, el técnico asignado y cualquier administrador — así
+    -- queda trazabilidad de lo que se acuerda entre las partes.
+    -- =============================================
+    CREATE TABLE IF NOT EXISTS messages (
+      id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+      service_request_id INTEGER NOT NULL,
+      sender_id           INTEGER NOT NULL,
+      sender_role         TEXT    NOT NULL CHECK(sender_role IN ('client', 'technician', 'admin')),
+      body                TEXT    NOT NULL,
+      created_at          TEXT    NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (service_request_id) REFERENCES service_requests(id) ON DELETE CASCADE,
+      FOREIGN KEY (sender_id) REFERENCES users(id)
+    );
+
+    -- =============================================
     -- Índices para consultas frecuentes
     -- =============================================
     CREATE INDEX IF NOT EXISTS idx_users_email       ON users(email);
@@ -307,6 +345,9 @@ async function createTables() {
     CREATE INDEX IF NOT EXISTS idx_payments_sr_id    ON payments(service_request_id);
     CREATE INDEX IF NOT EXISTS idx_reviews_tech_id   ON reviews(technician_id);
     CREATE INDEX IF NOT EXISTS idx_payouts_tech_id   ON technician_payouts(technician_id);
+    CREATE INDEX IF NOT EXISTS idx_notif_user_id     ON notifications(user_id);
+    CREATE INDEX IF NOT EXISTS idx_notif_user_unread ON notifications(user_id, is_read);
+    CREATE INDEX IF NOT EXISTS idx_messages_sr_id    ON messages(service_request_id);
   `);
 }
 

@@ -32,12 +32,12 @@ In production (Vercel), `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` must be set 
 server/
   server.js          — Express app entry, routes, error handler
   config/database.js — DB init, tables, seed data
-  controllers/       — 7 controllers (auth, services, technicians, requests, payments, reviews, admin)
+  controllers/       — 9 controllers (auth, services, technicians, requests, payments, reviews, admin, notifications, messages)
   middleware/        — auth.js (JWT + role guard), security.js, validation.js
   routes/            — one file per controller
-  utils/             — geolocation.js (Haversine), helpers.js
+  utils/             — geolocation.js (Haversine), helpers.js, notifications.js (crea notificaciones + dispara email), email.js (envío real opcional vía Resend)
 public/
-  index.html         — SPA shell, script order: api.js → auth.js → services.js → technicians.js → payments.js → dashboard.js → app.js
+  index.html         — SPA shell, script order: api.js → auth.js → services.js → technicians.js → payments.js → notifications.js → messages.js → dashboard.js → app.js
   js/                — vanilla JS SPA modules
   css/styles.css
 HM-Sistema/          — unused admin dashboard prototype (HTML/CSS/JS, not served by Express — see HM-Sistema/README.md)
@@ -45,7 +45,7 @@ tests/api.test.js    — real assertions, limited coverage (see Commands table)
 ```
 
 ## API endpoints
-All under `/api/`: `/auth`, `/services`, `/technicians` (includes `/nearby`), `/requests`, `/payments`, `/reviews`, `/admin`
+All under `/api/`: `/auth`, `/services`, `/technicians` (includes `/nearby`), `/requests` (includes `/:id/messages`, GET y POST), `/payments`, `/reviews`, `/admin`, `/notifications` (`GET /`, `PUT /:id/read`, `PUT /read-all`)
 
 ## Auth
 - JWT Bearer token via `Authorization` header
@@ -63,10 +63,11 @@ All under `/api/`: `/auth`, `/services`, `/technicians` (includes `/nearby`), `/
 ## Linting y formato
 - `npm run lint` (ESLint 9, flat config en `eslint.config.js`) y `npm run format` (Prettier, check-only; `npm run format:fix` para reescribir). `npm run lint` corre con 0 errores actualmente (solo warnings de `error` no usado en catch blocks, bajo riesgo).
 - Prettier aún no se ha aplicado al código existente (`npm run format` marca ~28 archivos) — se dejó así a propósito para no generar un diff masivo de una sola vez; correr `npm run format:fix` cuando convenga revisar ese diff aparte.
-- `public/js/**/*.js` declara `auth`/`api`/`services`/`technicians`/`payments`/`dashboard` como globals de solo lectura (patrón sin bundler, cada archivo expone un global vía `<script>`); el archivo que define cada uno tiene `no-redeclare` apagado solo para sí mismo, porque su propio `const X = (() => {...})()` se ve como "redeclaración" de ese global.
+- `public/js/**/*.js` declara `auth`/`api`/`services`/`technicians`/`payments`/`dashboard`/`notifications`/`messagesModule` como globals de solo lectura (patrón sin bundler, cada archivo expone un global vía `<script>`); el archivo que define cada uno tiene `no-redeclare` apagado solo para sí mismo, porque su propio `const X = (() => {...})()` se ve como "redeclaración" de ese global.
 
 ## Quirks
 - **PAGOS SIMULADOS**: `payments.controller.js` no está conectado a ninguna pasarela de pago real (Wompi/PayU/Mercado Pago/Stripe, etc.). Solo registra el pago como `completed` en la base de datos y reparte la comisión — no mueve dinero real. Hay que integrar una pasarela real antes de cobrar a clientes de verdad.
+- **NOTIFICACIONES Y MENSAJES**: `notifications`/`messages` son tablas nuevas (ver `config/database.js`). Las notificaciones son "tiempo real" por *polling* del frontend cada 8s a `GET /api/notifications` (no hay WebSockets/SSE — no son viables en una función serverless de Vercel, que no sostiene conexiones abiertas). El correo real es opcional y best-effort vía la API HTTP de Resend (`server/utils/email.js`, sin dependencia nueva, usa `fetch` nativo): sin `RESEND_API_KEY` configurada, simplemente no se envía correo y la notificación queda solo dentro de la app. El hilo de mensajes (`messages.controller.js`) es uno solo por `service_request_id`, visible/escribible por el cliente dueño, el técnico asignado y cualquier admin — da trazabilidad de lo acordado entre las partes. SMS real no está implementado (requeriría una cuenta de pago en Twilio o similar).
 - `.gitignore` exists and covers `node_modules/`, `data/`, `.env`, `.vercel` — no issue here.
 - `HM-Sistema/` is a separate standalone static dashboard prototype (HTML/CSS/JS) — **not wired into the Express app**. See `HM-Sistema/README.md` for details. The real admin panel is `public/js/dashboard.js` (rendered inside the main SPA).
 - `scripts/copy-assets.js` used to copy `landing-page-mockup.png` from a hardcoded Windows absolute path that only existed on the original dev's machine (always failed elsewhere). The asset is already committed in `public/img/` and `docs/assets/`, so the script now just verifies both are present instead of trying to copy from anywhere.

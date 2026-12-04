@@ -67,6 +67,11 @@ const auth = (() => {
       techNav.forEach(el   => el.style.display = 'none');
       adminNav.forEach(el  => el.style.display = 'none');
     }
+
+    // notifications.js se carga después de auth.js pero updateNav() solo se
+    // EJECUTA más tarde (tras login/registro/logout, o en el DOMContentLoaded
+    // de app.js), así que para cuando esto corre el global ya existe.
+    if (typeof notifications !== 'undefined') notifications.refresh();
   }
 
   // ── Login ──────────────────────────────────────────────────

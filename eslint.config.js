@@ -60,6 +60,8 @@ module.exports = [
         technicians: 'readonly',
         payments: 'readonly',
         dashboard: 'readonly',
+        notifications: 'readonly',
+        messagesModule: 'readonly',
       },
     },
     rules: {
@@ -94,6 +96,14 @@ module.exports = [
   },
   {
     files: ['public/js/dashboard.js'],
+    rules: { 'no-redeclare': 'off' },
+  },
+  {
+    files: ['public/js/notifications.js'],
+    rules: { 'no-redeclare': 'off' },
+  },
+  {
+    files: ['public/js/messages.js'],
     rules: { 'no-redeclare': 'off' },
   },
 

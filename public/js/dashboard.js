@@ -107,6 +107,7 @@ const dashboard = (() => {
         </div>
         <div class="request-actions">
           ${showCancel && r.status === 'pending' ? `<button class="btn btn-danger btn-sm cancel-request-btn" data-id="${r.id}"><i class="fas fa-times"></i> Cancelar</button>` : ''}
+          <button class="btn btn-sm msg-thread-btn" data-id="${r.id}"><i class="fas fa-comments"></i> Mensajes</button>
           ${r.status === 'completed' ? `<button class="btn btn-accent btn-sm rate-btn" data-id="${r.id}"><i class="fas fa-star"></i> Calificar</button>` : ''}
           ${r.status === 'completed' ? `<button class="btn btn-primary btn-sm pay-request-btn" data-id="${r.id}" data-amount="${r.agreed_price || 0}"><i class="fas fa-credit-card"></i> Pagar</button>` : ''}
         </div>
@@ -259,6 +260,7 @@ const dashboard = (() => {
           ${type === 'active' ? `
             <button class="btn btn-primary btn-sm complete-btn" data-id="${r.id}"><i class="fas fa-check-double"></i> Completar</button>
           ` : ''}
+          ${type !== 'pending' ? `<button class="btn btn-sm msg-thread-btn" data-id="${r.id}"><i class="fas fa-comments"></i> Mensajes</button>` : ''}
         </div>
       </div>
     `).join('');
@@ -417,8 +419,8 @@ const dashboard = (() => {
                 <h3><i class="fas fa-clipboard-list"></i> Todas las Solicitudes</h3>
                 <div class="table-responsive">
                   <table class="data-table" id="adminAllRequestsTable">
-                    <thead><tr><th>ID</th><th>Servicio</th><th>Cliente</th><th>Técnico</th><th>Estado</th><th>Precio</th><th>Fecha</th></tr></thead>
-                    <tbody><tr><td colspan="7" class="loading-spinner"><i class="fas fa-circle-notch fa-spin"></i> Cargando…</td></tr></tbody>
+                    <thead><tr><th>ID</th><th>Servicio</th><th>Cliente</th><th>Técnico</th><th>Estado</th><th>Precio</th><th>Fecha</th><th>Mensajes</th></tr></thead>
+                    <tbody><tr><td colspan="8" class="loading-spinner"><i class="fas fa-circle-notch fa-spin"></i> Cargando…</td></tr></tbody>
                   </table>
                 </div>
               </div>
@@ -508,8 +510,9 @@ const dashboard = (() => {
           <td><span class="status-badge status-${r.status}">${statusLabel(r.status)}</span></td>
           <td>${r.agreed_price ? `$${Number(r.agreed_price).toLocaleString('es-CO')}` : '-'}</td>
           <td>${r.created_at ? new Date(r.created_at).toLocaleDateString('es-CO') : '-'}</td>
+          <td><button class="btn btn-sm msg-thread-btn" data-id="${r.id}"><i class="fas fa-comments"></i></button></td>
         </tr>
-      `).join('') : '<tr><td colspan="7" class="empty-state">Sin solicitudes</td></tr>';
+      `).join('') : '<tr><td colspan="8" class="empty-state">Sin solicitudes</td></tr>';
     } catch {
       tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Error cargando solicitudes</td></tr>';
     }
@@ -796,6 +799,12 @@ const dashboard = (() => {
 
   function initDashboardEvents() {
     document.addEventListener('click', async (e) => {
+      const msgBtn = e.target.closest('.msg-thread-btn');
+      if (msgBtn) {
+        messagesModule.openThread(msgBtn.dataset.id);
+        return;
+      }
+
       // Cancel request — endpoint real: POST /requests/:id/cancel (sin
       // cuerpo). PATCH /service-requests/:id con {estado:'cancelada'} no
       // existía como ruta y aunque existiera, el backend espera

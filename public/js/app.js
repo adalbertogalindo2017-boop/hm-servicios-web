@@ -476,6 +476,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     auth.updateNav();
+    notifications.init();
     dashboard.initDashboardEvents();
     const { path, params } = parseHash();
     navigateTo(path, params);

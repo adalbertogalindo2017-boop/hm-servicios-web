@@ -1,5 +1,6 @@
 const { db } = require('../config/database');
 const { generateTransactionId } = require('../utils/helpers');
+const { createNotification } = require('../utils/notifications');
 
 // ⚠️ PAGOS SIMULADOS: este controlador NO está conectado a ninguna
 // pasarela de pago real (no hay integración con Wompi, PayU, Mercado Pago,
@@ -52,6 +53,16 @@ exports.processPayment = async (req, res) => {
                 await db.prepare('UPDATE technician_profiles SET total_earnings = total_earnings + ? WHERE user_id = ?').run(technician_payment, request.technician_id);
             }
         })();
+
+        if (request.technician_id) {
+            await createNotification({
+                user_id: request.technician_id,
+                type: 'payment_received',
+                title: 'Pago recibido',
+                message: `El cliente pagó la solicitud #${service_request_id}. Te corresponden $${technician_payment.toLocaleString('es-CO')} COP.`,
+                related_request_id: service_request_id,
+            });
+        }
 
         res.json({ success: true, data: { transaction_id, status: 'completed' } });
     } catch (error) {
