@@ -9,11 +9,15 @@ const { generateTransactionId } = require('../utils/helpers');
 // reales hay que integrar una pasarela de pago de verdad.
 exports.processPayment = async (req, res) => {
     try {
-        const { service_request_id, payment_method, amount } = req.body;
+        const { service_request_id, payment_method } = req.body;
 
         // Verify request belongs to user and is ready for payment
         const request = await db.prepare('SELECT * FROM service_requests WHERE id = ? AND client_id = ?').get(service_request_id, req.user.id);
         if (!request) return res.status(404).json({ success: false, message: 'Request not found' });
+
+        if (request.status !== 'completed') {
+            return res.status(400).json({ success: false, message: 'Request is not completed yet' });
+        }
 
         // 'paid' nunca ha sido un valor válido de service_requests.status (el
         // CHECK constraint solo permite pending/accepted/in_progress/completed/
@@ -21,6 +25,16 @@ exports.processPayment = async (req, res) => {
         // tabla payments, no contra service_requests.status.
         const existingPayment = await db.prepare('SELECT id FROM payments WHERE service_request_id = ?').get(service_request_id);
         if (existingPayment) return res.status(400).json({ success: false, message: 'Already paid' });
+
+        // El monto a cobrar SIEMPRE sale de service_requests.agreed_price (fijado
+        // al crear la solicitud, ver requests.controller.create), nunca del
+        // "amount" que mande el cliente en el body: antes se confiaba en ese
+        // valor sin validarlo, así que cualquiera podía pagar cualquier monto
+        // (incluido 0) con solo cambiar el body de la petición.
+        const amount = request.agreed_price;
+        if (!amount || amount <= 0) {
+            return res.status(400).json({ success: false, message: 'Request has no agreed price to charge' });
+        }
 
         const company_commission = amount * 0.15; // 15% commission
         const technician_payment = amount * 0.85; // 85% to tech

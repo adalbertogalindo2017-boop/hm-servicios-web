@@ -3,11 +3,24 @@ const { db } = require('../config/database');
 exports.create = async (req, res) => {
     try {
         const { technician_id, service_id, description, scheduled_date, client_latitude, client_longitude, client_address } = req.body;
+
+        // El precio acordado se fija al precio base del servicio en el
+        // momento de crear la solicitud, porque esta app no tiene un flujo
+        // de cotización/negociación entre cliente y técnico. Sin esto,
+        // agreed_price quedaba NULL hasta que alguien lo enviara en un
+        // PUT /requests/:id/status (algo que ni app.js ni dashboard.js
+        // hacen nunca), así que el cobro final en el panel del cliente
+        // siempre mostraba "$0 COP".
+        const service = await db.prepare('SELECT base_price FROM services WHERE id = ?').get(service_id);
+        if (!service) {
+            return res.status(400).json({ success: false, message: 'Invalid service_id' });
+        }
+
         const result = await db.prepare(`
             INSERT INTO service_requests
-            (client_id, technician_id, service_id, description, scheduled_date, client_latitude, client_longitude, client_address)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        `).run(req.user.id, technician_id, service_id, description, scheduled_date, client_latitude, client_longitude, client_address);
+            (client_id, technician_id, service_id, description, scheduled_date, client_latitude, client_longitude, client_address, agreed_price)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).run(req.user.id, technician_id, service_id, description, scheduled_date, client_latitude, client_longitude, client_address, service.base_price);
 
         res.status(201).json({ success: true, data: { id: result.lastInsertRowid } });
     } catch (error) {
